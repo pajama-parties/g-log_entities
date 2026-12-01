@@ -29,6 +29,10 @@ export type NoticeTone = (typeof NOTICE_TONES)[number];
 export const ADVICE_TONES = ['DRY', 'WET', 'OK', 'OFFLINE'] as const;
 export type AdviceTone = (typeof ADVICE_TONES)[number];
 
+/** 공지사항: 임시 저장 / 게시 */
+export const ANNOUNCEMENT_STATUSES = ['DRAFT', 'PUBLISHED'] as const;
+export type AnnouncementStatus = (typeof ANNOUNCEMENT_STATUSES)[number];
+
 export const POST_CATEGORIES = ['QUESTION', 'RECORD', 'TIP'] as const;
 export type PostCategory = (typeof POST_CATEGORIES)[number];
 

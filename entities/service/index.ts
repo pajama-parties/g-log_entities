@@ -1,4 +1,5 @@
 import { Advice } from './advice.entity.js';
+import { Announcement } from './announcement.entity.js';
 import { Comment } from './comment.entity.js';
 import { DevicePairingCode } from './device-pairing-code.entity.js';
 import { Device } from './device.entity.js';
@@ -13,6 +14,7 @@ import { Watering } from './watering.entity.js';
 
 export {
   Advice,
+  Announcement,
   Comment,
   Device,
   DevicePairingCode,
@@ -40,4 +42,5 @@ export const SERVICE_ENTITIES = [
   PostAttachment,
   PostLike,
   Comment,
+  Announcement,
 ];

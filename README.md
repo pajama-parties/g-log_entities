@@ -4,7 +4,7 @@
 
 ```
 entities/auth/      auth 스키마    (users, oauth_accounts, refresh_token_families, refresh_tokens, auth_tokens, device_credentials, login_history)
-entities/service/   service 스키마 (user_profiles, plants, devices, ..., comments)
+entities/service/   service 스키마 (user_profiles, plants, devices, ..., comments, announcements)
 entities/index.ts   ENTITIES: 두 스키마의 엔티티 전체 (DataSource에 이 목록을 등록)
 enums.ts            DB에 저장하는 코드값 (OK/DRY/WET 등)
 migrations/         마이그레이션 (두 스키마 공통)
