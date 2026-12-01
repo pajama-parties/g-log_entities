@@ -9,6 +9,7 @@ entities/index.ts   ENTITIES: 두 스키마의 엔티티 전체 (DataSource에 �
 enums.ts            DB에 저장하는 코드값 (OK/DRY/WET 등)
 migrations/         마이그레이션 (두 스키마 공통)
 update-logs/        다른 프로젝트에 영향을 주는 변경 기록
+seeds/              개발 DB용 시드 데이터 (마이그레이션이 아님)
 ```
 
 - PostgreSQL DB 하나를 `auth`·`service` 스키마로 나눠 씁니다. 엔티티마다 `@Entity({ schema, name })`으로 스키마를 지정합니다.
@@ -31,3 +32,19 @@ cd ../../..                           # 레포 루트
 git add src/database/schema           # 백엔드가 새 커밋을 가리키도록
 git commit -m "chore: schema 서브모듈 업데이트"
 ```
+
+## 개발용 시드 데이터
+
+`seeds/dev-seed.sql`은 개발 DB에 화면을 확인할 만한 데이터를 넣는 SQL이다. 마이그레이션과 달리 배포할 때 실행되지 않으므로 운영 DB에는 들어가지 않으며, 운영 DB에서도 직접 실행하지 않는다. 시드는 테이블이 있어야 들어가므로, 먼저 마이그레이션을 실행해 둔다.
+
+```bash
+# 로컬 Postgres 컨테이너 이름이 glog-postgres일 때 (docker ps로 확인), 이 저장소의 루트 폴더(백엔드 레포에서는 src/database/schema)에서
+docker cp seeds/dev-seed.sql glog-postgres:/tmp/dev-seed.sql
+docker exec glog-postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -v confirm=dev -f /tmp/dev-seed.sql'
+```
+
+- 다른 DB에서 실수로 실행하는 것을 막기 위해, `-v confirm=dev`를 붙이지 않으면 아무것도 넣지 않고 끝나게 했다.
+- 회원 30명과 관리자 1명, 화분과 센서, 지난 7일의 시간별 측정값, 물주기, 지난 14일의 알림(`service.notifications`), 조언(`service.advices`), 커뮤니티 글 20개와 댓글·공감, 로그인 이력, 공지 4개를 넣는다. 날짜는 실행한 시점을 기준으로 만들므로, 다시 실행하면 그 시점의 최근 데이터가 된다. 회원 중 2명은 정지, 1명은 탈퇴 상태이고, 일부 센서는 오프라인이다.
+- 시드 회원의 이메일은 `@seed.glog.dev`로 끝나고, 닉네임 끝에 `[시드]`가 붙는다. 센서 번호는 `GL-SEED-`로 시작한다. 다시 실행하면 이메일이나 닉네임 표시로 시드 회원을 찾아, 그 회원의 화분·측정값·알림·조언·글·댓글·공감·공지와 `GL-SEED-` 센서를 함께 지운 뒤 새로 넣는다. 시드가 아닌 데이터는 그대로 남는다.
+- 비밀번호로 가입한 시드 회원의 비밀번호는 모두 `glog-dev-1234`다. 관리자는 `seed-admin@seed.glog.dev`, 일반 회원은 `user01@seed.glog.dev`부터 `user30@seed.glog.dev`까지다. `user03`, `user06`처럼 이메일의 번호가 3의 배수인 회원은 카카오로만 가입해서 비밀번호가 없으므로 비밀번호로는 로그인할 수 없다. `user05`와 `user18`은 정지 상태라 로그인이 막히고, `user08`은 탈퇴해서 이메일이 없다.
+- 닉네임, 글, 수치는 모두 지어낸 값이다.
