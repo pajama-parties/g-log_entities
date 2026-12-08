@@ -1,6 +1,7 @@
 -- 시드 센서 측정값 이어 넣기 (마이그레이션이 아님)
 --
--- 시드로 넣은 센서(GL-SEED-*, GL-U32-*)는 실제로 값을 보내지 않으므로, 그대로 두면 2시간 뒤 오프라인이 된다.
+-- 시드로 넣은 센서(GL-SEED-*, GL-U32-*)와 시연 계정(test@test.test)의 센서는 실제로 값을 계속 보내지 않으므로,
+-- 그대로 두면 2시간 뒤 오프라인이 된다.
 -- 이 파일을 주기적으로 실행하면 센서마다 마지막 측정 이후 비어 있는 시간을 1시간 간격 값으로 채우고
 -- 센서의 마지막 수신 시각과 화분의 현재 수분을 갱신한다. 여러 번 실행해도 이미 채운 시간은 다시 넣지 않는다.
 --
@@ -23,6 +24,7 @@ BEGIN
     FROM service.devices dv
     JOIN service.plants p ON p.plant_id = dv.plant_id AND p.deleted_at IS NULL
     WHERE dv.serial_number LIKE 'GL-SEED-%' OR dv.serial_number LIKE 'GL-U32-%'
+       OR dv.user_id IN (SELECT user_id FROM auth.users WHERE email = 'test@test.test') -- 시연 계정
     FOR UPDATE OF dv
   LOOP
     lo := d.dry_threshold; hi := d.wet_threshold;
